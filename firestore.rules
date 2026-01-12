@@ -1,23 +1,50 @@
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper function to check if the user is the owner of a document
-    function isOwner(userId) {
-      return request.auth != null && request.auth.uid == userId;
+    /* ---------- USERS ---------- */
+    match /users/{userId} {
+      allow read, create: if request.auth != null
+                          && request.auth.uid == userId;
+
+      // balance কেউ client থেকে edit করতে পারবে না
+      allow update: if request.auth != null
+                    && request.auth.uid == userId
+                    && !('balance' in request.resource.data);
+
+      allow delete: if false;
     }
 
-    // Rules for the 'ads' collection
-    match /ads/{adId} {
-      // Any authenticated user can read any ad.
-      allow read: if request.auth != null;
+    /* ---------- CAMPAIGNS ---------- */
+    match /campaigns/{campaignId} {
+      allow read: if true;
 
-      // A user can create an ad if they are authenticated and the ad's userId matches their own.
-      allow create: if isOwner(request.resource.data.userId);
+      allow create: if request.auth != null
+                    && request.resource.data.ownerId == request.auth.uid;
 
-      // A user can update or delete an ad if they are the owner of that ad.
-      allow update, delete: if isOwner(resource.data.userId);
+      // CPC / Budget lock
+      allow update: if request.auth != null
+                    && resource.data.ownerId == request.auth.uid
+                    && request.resource.data.cpc == resource.data.cpc
+                    && request.resource.data.dailyBudget == resource.data.dailyBudget;
+
+      allow delete: if false;
+    }
+
+    /* ---------- CLICKS ---------- */
+    match /clicks/{clickId} {
+      allow create: if true;   // publisher site থেকে click log হবে
+      allow read, update, delete: if false;
+    }
+
+    /* ---------- SITES ---------- */
+    match /sites/{siteId} {
+      allow read: if true;
+
+      allow create, update: if request.auth != null
+                             && request.resource.data.ownerId == request.auth.uid;
+
+      allow delete: if false;
     }
   }
 }
