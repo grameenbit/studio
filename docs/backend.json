@@ -1,0 +1,59 @@
+{
+  "entities": {
+    "Ad": {
+      "title": "Ad",
+      "description": "Represents an ad created by a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who created the ad."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the ad."
+        },
+        "adType": {
+          "type": "string",
+          "enum": ["interstitial", "banner", "in-page push"]
+        },
+        "imageUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "targetUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "performance": {
+          "type": "object",
+          "properties": {
+            "impressions": { "type": "number" },
+            "clicks": { "type": "number" },
+            "conversions": { "type": "number" },
+            "cost": { "type": "number" },
+            "placement": { "type": "string" }
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "title", "adType", "imageUrl", "targetUrl"]
+    }
+  },
+  "auth": {
+    "providers": ["email"]
+  },
+  "firestore": {
+    "/ads/{adId}": {
+      "schema": { "$ref": "#/entities/Ad" },
+      "description": "Stores individual ad details."
+    }
+  }
+}
