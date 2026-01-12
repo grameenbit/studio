@@ -3,14 +3,20 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper functions
+    // Helper function to check if the user is the owner of a document
     function isOwner(userId) {
-      return request.auth.uid == userId;
+      return request.auth != null && request.auth.uid == userId;
     }
 
+    // Rules for the 'ads' collection
     match /ads/{adId} {
+      // Any authenticated user can read any ad.
       allow read: if request.auth != null;
+
+      // A user can create an ad if they are authenticated and the ad's userId matches their own.
       allow create: if isOwner(request.resource.data.userId);
+
+      // A user can update or delete an ad if they are the owner of that ad.
       allow update, delete: if isOwner(resource.data.userId);
     }
   }
