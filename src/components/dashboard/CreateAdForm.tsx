@@ -22,7 +22,7 @@ const formSchema = z.object({
   adType: z.enum(["interstitial", "banner", "in-page push"], {
     required_error: "You need to select an ad type.",
   }),
-  image: z.instanceof(File).refine(file => file.size > 0, "An image is required."),
+  image: z.custom<FileList>().refine(files => files && files.length > 0, "An image is required."),
 });
 
 export default function CreateAdForm() {
@@ -39,7 +39,7 @@ export default function CreateAdForm() {
     },
   });
   
-  const fileRef = form.register("image");
+  const imageRef = form.register("image");
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user) {
@@ -49,9 +49,14 @@ export default function CreateAdForm() {
     setIsLoading(true);
 
     try {
+      const imageFile = values.image[0];
+      if (!imageFile) {
+        throw new Error("Image file not found.");
+      }
+
       // 1. Upload image
       const formData = new FormData();
-      formData.append("image", values.image);
+      formData.append("image", imageFile);
       const uploadResult = await uploadImage(formData);
 
       if (!uploadResult.success || !uploadResult.url) {
@@ -79,7 +84,8 @@ export default function CreateAdForm() {
         title: "Failed to create ad",
         description: error.message || "An unknown error occurred.",
       });
-      setIsLoading(false);
+    } finally {
+        setIsLoading(false);
     }
   }
 
@@ -141,7 +147,7 @@ export default function CreateAdForm() {
             <FormItem>
               <FormLabel>Ad Image</FormLabel>
               <FormControl>
-                <Input type="file" accept="image/*" {...fileRef} />
+                <Input type="file" accept="image/*" {...imageRef} />
               </FormControl>
               <FormMessage />
             </FormItem>

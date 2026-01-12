@@ -14,7 +14,7 @@ export async function uploadImage(formData: FormData): Promise<{ success: boolea
     return { success: false, error: validation.error.errors[0].message };
   }
 
-  const apiKey = process.env.IMGBB_API_KEY || "d9340eec893dfeb4a6321d0bfc9df9e0";
+  const apiKey = "d9340eec893dfeb4a6321d0bfc9df9e0";
   const uploadFormData = new FormData();
   uploadFormData.append("image", imageFile as File);
 
@@ -32,6 +32,7 @@ export async function uploadImage(formData: FormData): Promise<{ success: boolea
       return { success: false, error: result.error?.message || "Image upload failed." };
     }
   } catch (error) {
+    console.error("Image upload error:", error);
     return { success: false, error: "An unknown error occurred during image upload." };
   }
 }

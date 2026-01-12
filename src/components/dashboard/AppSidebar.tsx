@@ -8,13 +8,15 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarFooter,
+  SidebarSeparator,
+  SidebarGroupLabel,
 } from "@/components/ui/sidebar";
 import {
   LayoutDashboard,
   PlusCircle,
   BrainCircuit,
   LogOut,
-  UserCircle,
+  Briefcase,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -22,11 +24,16 @@ import { useAuth } from "@/context/AuthContext";
 import Logo from "../icons/Logo";
 import { Avatar, AvatarFallback } from "../ui/avatar";
 
-const navItems = [
+const advertiserNavItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/dashboard/create-ad", icon: PlusCircle, label: "Create Ad" },
   { href: "/dashboard/optimizer", icon: BrainCircuit, label: "Optimizer" },
 ];
+
+const publisherNavItems = [
+    { href: "/dashboard/publisher", icon: Briefcase, label: "Publisher" },
+];
+
 
 export default function AppSidebar() {
   const pathname = usePathname();
@@ -52,20 +59,39 @@ export default function AppSidebar() {
       </SidebarHeader>
       <SidebarContent className="p-2">
         <SidebarMenu>
-          {navItems.map((item) => (
-            <SidebarMenuItem key={item.href}>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname === item.href}
-                tooltip={item.label}
-              >
-                <Link href={item.href}>
-                  <item.icon />
-                  <span>{item.label}</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
+            <SidebarGroupLabel>Advertiser</SidebarGroupLabel>
+            {advertiserNavItems.map((item) => (
+                <SidebarMenuItem key={item.href}>
+                <SidebarMenuButton
+                    asChild
+                    isActive={pathname === item.href}
+                    tooltip={item.label}
+                >
+                    <Link href={item.href}>
+                    <item.icon />
+                    <span>{item.label}</span>
+                    </Link>
+                </SidebarMenuButton>
+                </SidebarMenuItem>
+            ))}
+        </SidebarMenu>
+        <SidebarSeparator />
+         <SidebarMenu>
+            <SidebarGroupLabel>Publisher</SidebarGroupLabel>
+            {publisherNavItems.map((item) => (
+                <SidebarMenuItem key={item.href}>
+                <SidebarMenuButton
+                    asChild
+                    isActive={pathname === item.href}
+                    tooltip={item.label}
+                >
+                    <Link href={item.href}>
+                    <item.icon />
+                    <span>{item.label}</span>
+                    </Link>
+                </SidebarMenuButton>
+                </SidebarMenuItem>
+            ))}
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter className="p-2">
