@@ -98,7 +98,7 @@ export default function AdTable() {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Could not fetch campaigns.",
+        description: "Could not fetch campaigns. " + error.message,
       });
       setLoading(false);
     });
