@@ -4,7 +4,7 @@ import { useAuth } from "@/context/AuthContext";
 import { deleteCampaign } from "@/lib/firestore";
 import type { Campaign } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
-import { collection, query, where, onSnapshot, orderBy } from "firebase/firestore";
+import { collection, query, where, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useEffect, useState } from "react";
 import Image from "next/image";
@@ -66,7 +66,7 @@ function EmptyState() {
                 />
             )}
             <h3 className="text-xl font-semibold mb-2">No Campaigns Found</h3>
-            <p className="text-muted-foreground mb-4">It looks like you haven&apos;t created any campaigns yet.</p>
+            <p className="text-muted-foreground mb-4">It looks like you haven't created any campaigns yet.</p>
             <Button asChild>
                 <Link href="/dashboard/create-ad">Create Your First Campaign</Link>
             </Button>
@@ -85,7 +85,7 @@ export default function AdTable() {
 
     setLoading(true);
     const campaignsCollection = collection(db, "campaigns");
-    const q = query(campaignsCollection, where("ownerId", "==", user.uid), orderBy("createdAt", "desc"));
+    const q = query(campaignsCollection, where("ownerId", "==", user.uid));
 
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
       const campaignsData = querySnapshot.docs.map(
