@@ -1,14 +1,18 @@
-import type { Timestamp } from 'firebase/firestore';
+'use server';
 
-export type AdType = 'interstitial' | 'banner' | 'in-page push';
+import type {Timestamp} from 'firebase/firestore';
 
-export interface Ad {
+export type CampaignType = 'interstitial' | 'banner' | 'in-page push';
+
+export interface Campaign {
   id: string;
-  userId: string;
+  ownerId: string;
   title: string;
-  adType: AdType;
+  campaignType: CampaignType;
   imageUrl: string;
   targetUrl: string;
+  cpc: number;
+  dailyBudget: number;
   createdAt: Timestamp;
   updatedAt: Timestamp;
   performance: {
@@ -18,4 +22,11 @@ export interface Ad {
     cost: number;
     placement: string;
   };
+}
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  balance: number;
+  createdAt: Timestamp;
 }

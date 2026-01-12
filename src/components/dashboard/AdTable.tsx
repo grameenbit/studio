@@ -1,8 +1,8 @@
 "use client";
 
 import { useAuth } from "@/context/AuthContext";
-import { deleteAd } from "@/lib/firestore";
-import type { Ad } from "@/lib/types";
+import { deleteCampaign } from "@/lib/firestore";
+import type { Campaign } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { collection, query, where, onSnapshot, orderBy } from "firebase/firestore";
 import { db } from "@/lib/firebase";
@@ -41,7 +41,7 @@ import Link from "next/link";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 
-function AdTableSkeleton() {
+function CampaignTableSkeleton() {
   return (
     <div className="space-y-2">
       {[...Array(5)].map((_, i) => (
@@ -65,10 +65,10 @@ function EmptyState() {
                     data-ai-hint={emptyStateImage.imageHint}
                 />
             )}
-            <h3 className="text-xl font-semibold mb-2">No Ads Found</h3>
-            <p className="text-muted-foreground mb-4">It looks like you haven&apos;t created any ads yet.</p>
+            <h3 className="text-xl font-semibold mb-2">No Campaigns Found</h3>
+            <p className="text-muted-foreground mb-4">It looks like you haven&apos;t created any campaigns yet.</p>
             <Button asChild>
-                <Link href="/dashboard/create-ad">Create Your First Ad</Link>
+                <Link href="/dashboard/create-ad">Create Your First Campaign</Link>
             </Button>
         </div>
     );
@@ -76,7 +76,7 @@ function EmptyState() {
 
 export default function AdTable() {
   const { user } = useAuth();
-  const [ads, setAds] = useState<Ad[]>([]);
+  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
@@ -84,21 +84,21 @@ export default function AdTable() {
     if (!user) return;
 
     setLoading(true);
-    const adsCollection = collection(db, "ads");
-    const q = query(adsCollection, where("userId", "==", user.uid), orderBy("createdAt", "desc"));
+    const campaignsCollection = collection(db, "campaigns");
+    const q = query(campaignsCollection, where("ownerId", "==", user.uid), orderBy("createdAt", "desc"));
 
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
-      const adsData = querySnapshot.docs.map(
-        (doc) => ({ id: doc.id, ...doc.data() } as Ad)
+      const campaignsData = querySnapshot.docs.map(
+        (doc) => ({ id: doc.id, ...doc.data() } as Campaign)
       );
-      setAds(adsData);
+      setCampaigns(campaignsData);
       setLoading(false);
     }, (error) => {
-      console.error("Error fetching ads:", error);
+      console.error("Error fetching campaigns:", error);
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Could not fetch ads.",
+        description: "Could not fetch campaigns.",
       });
       setLoading(false);
     });
@@ -106,32 +106,32 @@ export default function AdTable() {
     return () => unsubscribe();
   }, [user, toast]);
 
-  const handleDelete = async (adId: string) => {
+  const handleDelete = async (campaignId: string) => {
     try {
-      await deleteAd(adId);
+      await deleteCampaign(campaignId);
       toast({
         title: "Success",
-        description: "Ad deleted successfully.",
+        description: "Campaign deleted successfully.",
       });
     } catch (error) {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Could not delete ad.",
+        description: "Could not delete campaign.",
       });
     }
   };
 
   if (loading) {
-    return <AdTableSkeleton />;
+    return <CampaignTableSkeleton />;
   }
 
-  if (ads.length === 0) {
+  if (campaigns.length === 0) {
     return <EmptyState />;
   }
 
-  const getVariantForAdType = (adType: Ad['adType']): 'default' | 'secondary' | 'outline' => {
-      switch (adType) {
+  const getVariantForCampaignType = (campaignType: Campaign['campaignType']): 'default' | 'secondary' | 'outline' => {
+      switch (campaignType) {
         case 'banner': return 'default';
         case 'interstitial': return 'secondary';
         case 'in-page push': return 'outline';
@@ -157,23 +157,23 @@ export default function AdTable() {
             </TableRow>
         </TableHeader>
         <TableBody>
-            {ads.map((ad) => (
-            <TableRow key={ad.id}>
+            {campaigns.map((campaign) => (
+            <TableRow key={campaign.id}>
                 <TableCell className="hidden sm:table-cell">
                 <Image
-                    alt={ad.title}
+                    alt={campaign.title}
                     className="aspect-square rounded-md object-cover"
                     height="64"
-                    src={ad.imageUrl}
+                    src={campaign.imageUrl}
                     width="64"
                 />
                 </TableCell>
-                <TableCell className="font-medium">{ad.title}</TableCell>
+                <TableCell className="font-medium">{campaign.title}</TableCell>
                 <TableCell>
-                <Badge variant={getVariantForAdType(ad.adType)} className="capitalize">{ad.adType}</Badge>
+                <Badge variant={getVariantForCampaignType(campaign.campaignType)} className="capitalize">{campaign.campaignType}</Badge>
                 </TableCell>
-                <TableCell className="hidden md:table-cell">{ad.performance.impressions.toLocaleString()}</TableCell>
-                <TableCell className="hidden md:table-cell">{ad.performance.clicks.toLocaleString()}</TableCell>
+                <TableCell className="hidden md:table-cell">{campaign.performance.impressions.toLocaleString()}</TableCell>
+                <TableCell className="hidden md:table-cell">{campaign.performance.clicks.toLocaleString()}</TableCell>
                 <TableCell>
                 <AlertDialog>
                     <DropdownMenu>
@@ -185,9 +185,9 @@ export default function AdTable() {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                         <AlertDialogTrigger asChild>
-                            <DropdownMenuItem className="text-destructive focus:text-destructive">
+                            <DropdownMenuItem className="text-destructive focus:text-destructive" disabled>
                                 <Trash2 className="mr-2 h-4 w-4"/>
-                                Delete
+                                Delete (Disabled)
                             </DropdownMenuItem>
                         </AlertDialogTrigger>
                     </DropdownMenuContent>
@@ -196,12 +196,12 @@ export default function AdTable() {
                     <AlertDialogHeader>
                         <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                         <AlertDialogDescription>
-                        This action cannot be undone. This will permanently delete this ad from our servers.
+                        This action cannot be undone. This will permanently delete this campaign from our servers.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                         <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={() => handleDelete(ad.id)} className="bg-destructive hover:bg-destructive/90">
+                        <AlertDialogAction onClick={() => handleDelete(campaign.id)} className="bg-destructive hover:bg-destructive/90">
                         Delete
                         </AlertDialogAction>
                     </AlertDialogFooter>

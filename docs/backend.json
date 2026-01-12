@@ -1,19 +1,40 @@
 {
   "entities": {
-    "Ad": {
-      "title": "Ad",
-      "description": "Represents an ad created by a user.",
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Represents a user's profile information.",
       "type": "object",
       "properties": {
-        "userId": {
+        "email": {
           "type": "string",
-          "description": "The ID of the user who created the ad."
+          "format": "email",
+          "description": "The user's email address."
+        },
+        "balance": {
+          "type": "number",
+          "description": "The user's account balance."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email"]
+    },
+    "Campaign": {
+      "title": "Campaign",
+      "description": "Represents a marketing campaign created by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "The ID of the user who owns the campaign."
         },
         "title": {
           "type": "string",
-          "description": "The title of the ad."
+          "description": "The title of the campaign."
         },
-        "adType": {
+        "campaignType": {
           "type": "string",
           "enum": ["interstitial", "banner", "in-page push"]
         },
@@ -24,6 +45,14 @@
         "targetUrl": {
           "type": "string",
           "format": "uri"
+        },
+        "cpc": {
+            "type": "number",
+            "description": "Cost Per Click."
+        },
+        "dailyBudget": {
+            "type": "number",
+            "description": "The daily budget for the campaign."
         },
         "performance": {
           "type": "object",
@@ -44,16 +73,42 @@
           "format": "date-time"
         }
       },
-      "required": ["userId", "title", "adType", "imageUrl", "targetUrl"]
+      "required": ["ownerId", "title", "campaignType", "imageUrl", "targetUrl", "cpc", "dailyBudget"]
+    },
+    "Click": {
+      "title": "Click",
+      "type": "object",
+      "properties": {}
+    },
+    "Site": {
+      "title": "Site",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+            "type": "string"
+        }
+      }
     }
   },
   "auth": {
     "providers": ["email"]
   },
   "firestore": {
-    "/ads/{adId}": {
-      "schema": { "$ref": "#/entities/Ad" },
-      "description": "Stores individual ad details."
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Stores user profile information."
+    },
+    "/campaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/Campaign" },
+      "description": "Stores individual campaign details."
+    },
+    "/clicks/{clickId}": {
+        "schema": { "$ref": "#/entities/Click"},
+        "description": "Stores click tracking information."
+    },
+    "/sites/{siteId}": {
+        "schema": { "$ref": "#/entities/Site"},
+        "description": "Stores publisher site information."
     }
   }
 }

@@ -7,7 +7,7 @@ export default function CreateAdPage() {
       <div className="mx-auto grid w-full max-w-2xl items-start gap-6">
         <Card>
           <CardHeader>
-            <CardTitle>Create a New Ad</CardTitle>
+            <CardTitle>Create a New Campaign</CardTitle>
             <CardDescription>
               Fill out the details below to launch your new ad campaign.
             </CardDescription>

@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { getAuth, onAuthStateChanged, User, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut as firebaseSignOut } from 'firebase/auth';
 import { app } from '@/lib/firebase';
-import type { AuthCredential } from 'firebase/auth';
+import { createUserProfile } from '@/lib/firestore';
 
 interface AuthContextType {
   user: User | null;
@@ -33,8 +33,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return signInWithEmailAndPassword(auth, email, pass);
   };
 
-  const signUp = (email: string, pass: string) => {
-    return createUserWithEmailAndPassword(auth, email, pass);
+  const signUp = async (email: string, pass: string) => {
+    const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
+    if (userCredential.user) {
+      await createUserProfile(userCredential.user.uid, email);
+    }
+    return userCredential;
   };
 
   const signOut = () => {

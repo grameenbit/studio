@@ -12,16 +12,18 @@ import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
-import { addAd } from "@/lib/firestore";
-import type { AdType } from "@/lib/types";
+import { addCampaign } from "@/lib/firestore";
+import type { CampaignType } from "@/lib/types";
 import { uploadImage } from "@/lib/actions";
 
 const formSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters."),
   targetUrl: z.string().url("Please enter a valid URL."),
-  adType: z.enum(["interstitial", "banner", "in-page push"], {
-    required_error: "You need to select an ad type.",
+  campaignType: z.enum(["interstitial", "banner", "in-page push"], {
+    required_error: "You need to select a campaign type.",
   }),
+  cpc: z.coerce.number().positive("CPC must be a positive number."),
+  dailyBudget: z.coerce.number().positive("Daily budget must be a positive number."),
   image: z.custom<FileList>().refine(files => files && files.length > 0, "An image is required."),
 });
 
@@ -36,6 +38,8 @@ export default function CreateAdForm() {
     defaultValues: {
       title: "",
       targetUrl: "https://",
+      cpc: 0.50,
+      dailyBudget: 20,
     },
   });
   
@@ -64,24 +68,26 @@ export default function CreateAdForm() {
       }
 
       // 2. Add ad to Firestore
-      await addAd({
-        userId: user.uid,
+      await addCampaign({
+        ownerId: user.uid,
         title: values.title,
-        adType: values.adType as AdType,
+        campaignType: values.campaignType as CampaignType,
         targetUrl: values.targetUrl,
         imageUrl: uploadResult.url,
+        cpc: values.cpc,
+        dailyBudget: values.dailyBudget,
       });
 
       toast({
         title: "Success!",
-        description: "Your new ad has been created.",
+        description: "Your new campaign has been created.",
       });
       router.push("/dashboard");
 
     } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Failed to create ad",
+        title: "Failed to create campaign",
         description: error.message || "An unknown error occurred.",
       });
     } finally {
@@ -97,7 +103,7 @@ export default function CreateAdForm() {
           name="title"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Ad Title</FormLabel>
+              <FormLabel>Campaign Title</FormLabel>
               <FormControl>
                 <Input placeholder="e.g. Summer Sale Banner" {...field} />
               </FormControl>
@@ -107,10 +113,10 @@ export default function CreateAdForm() {
         />
         <FormField
           control={form.control}
-          name="adType"
+          name="campaignType"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Ad Type</FormLabel>
+              <FormLabel>Campaign Type</FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
@@ -127,6 +133,34 @@ export default function CreateAdForm() {
             </FormItem>
           )}
         />
+         <div className="grid grid-cols-2 gap-4">
+            <FormField
+            control={form.control}
+            name="cpc"
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>Cost Per Click (CPC)</FormLabel>
+                <FormControl>
+                    <Input type="number" step="0.01" {...field} />
+                </FormControl>
+                <FormMessage />
+                </FormItem>
+            )}
+            />
+            <FormField
+            control={form.control}
+            name="dailyBudget"
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>Daily Budget ($)</FormLabel>
+                <FormControl>
+                    <Input type="number" step="1" {...field} />
+                </FormControl>
+                <FormMessage />
+                </FormItem>
+            )}
+            />
+        </div>
         <FormField
           control={form.control}
           name="targetUrl"
@@ -145,7 +179,7 @@ export default function CreateAdForm() {
           name="image"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Ad Image</FormLabel>
+              <FormLabel>Campaign Image</FormLabel>
               <FormControl>
                 <Input type="file" accept="image/*" {...imageRef} />
               </FormControl>
@@ -156,7 +190,7 @@ export default function CreateAdForm() {
         <div className="flex justify-end">
             <Button type="submit" disabled={isLoading}>
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Create Ad
+            Create Campaign
             </Button>
         </div>
       </form>
