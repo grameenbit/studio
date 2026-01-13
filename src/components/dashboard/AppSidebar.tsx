@@ -25,6 +25,7 @@ import { useAuth } from "@/context/AuthContext";
 import Logo from "../icons/Logo";
 import { Avatar, AvatarFallback } from "../ui/avatar";
 import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
 
 const advertiserNavItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
