@@ -4,8 +4,10 @@ import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import AppSidebar from "./AppSidebar";
-import { SidebarInset } from "../ui/sidebar";
+import { SidebarInset, SidebarTrigger } from "../ui/sidebar";
 import { Skeleton } from "../ui/skeleton";
+import { Wallet } from "lucide-react";
+import { Button } from "../ui/button";
 
 function FullscreenLoader() {
     return (
@@ -16,6 +18,21 @@ function FullscreenLoader() {
             </div>
         </div>
     )
+}
+
+function TopBar() {
+  return (
+    <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+        <SidebarTrigger className="md:hidden"/>
+        <div className="flex-1">
+            <h1 className="font-semibold text-lg md:hidden">Dashboard</h1>
+        </div>
+        <Button variant="outline" size="sm" className="ml-auto">
+            <Wallet className="mr-2 h-4 w-4" />
+            $0.00
+        </Button>
+    </header>
+  )
 }
 
 export default function DashboardLayoutClient({
@@ -39,7 +56,10 @@ export default function DashboardLayoutClient({
   return (
     <>
       <AppSidebar />
-      <SidebarInset>{children}</SidebarInset>
+      <SidebarInset>
+        <TopBar />
+        {children}
+      </SidebarInset>
     </>
   );
 }

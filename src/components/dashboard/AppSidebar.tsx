@@ -17,12 +17,14 @@ import {
   BrainCircuit,
   LogOut,
   Briefcase,
+  Wallet,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import Logo from "../icons/Logo";
 import { Avatar, AvatarFallback } from "../ui/avatar";
+import { Badge } from "../ui/badge";
 
 const advertiserNavItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
@@ -94,7 +96,13 @@ export default function AppSidebar() {
             ))}
         </SidebarMenu>
       </SidebarContent>
-      <SidebarFooter className="p-2">
+      <SidebarFooter className="p-2 space-y-2">
+        <div className="px-2 group-data-[collapsible=icon]:hidden">
+             <Button variant="outline" className="w-full justify-start">
+                <Wallet className="mr-2 h-4 w-4" />
+                $0.00
+            </Button>
+        </div>
         <SidebarMenu>
             <SidebarMenuItem>
                 <SidebarMenuButton tooltip={user?.email || 'Profile'}>

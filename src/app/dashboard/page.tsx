@@ -1,51 +1,90 @@
-import AdTable from "@/components/dashboard/AdTable";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowRight } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
+'use client';
+
+import StatCard from '@/components/dashboard/StatCard';
+import PerformanceChart from '@/components/dashboard/PerformanceChart';
+import RecentCampaigns from '@/components/dashboard/RecentCampaigns';
+import { Button } from '@/components/ui/button';
+import {
+  DollarSign,
+  Eye,
+  MousePointerClick,
+  PieChart,
+  Plus,
+  BarChart,
+} from 'lucide-react';
+import Link from 'next/link';
 
 export default function DashboardPage() {
+  // Mock data for display purposes
+  const stats = [
+    {
+      title: 'Total Spent',
+      value: '$0.00',
+      change: '+12.5%',
+      icon: DollarSign,
+      iconBgColor: 'bg-green-500/10',
+      iconColor: 'text-green-500',
+    },
+    {
+      title: 'Impressions',
+      value: '0',
+      change: '+8.2%',
+      icon: Eye,
+      iconBgColor: 'bg-blue-500/10',
+      iconColor: 'text-blue-500',
+    },
+    {
+      title: 'Clicks',
+      value: '0',
+      change: '+15.3%',
+      icon: MousePointerClick,
+      iconBgColor: 'bg-purple-500/10',
+      iconColor: 'text-purple-500',
+    },
+    {
+      title: 'CTR',
+      value: '0.00%',
+      change: '+2.1%',
+      icon: PieChart,
+      iconBgColor: 'bg-orange-500/10',
+      iconColor: 'text-orange-500',
+    },
+  ];
+
   return (
-    <main className="flex flex-1 flex-col">
-      {/* Hero Section */}
-      <div className="relative h-[400px] w-full overflow-hidden">
-        <Image
-          src="https://images.unsplash.com/photo-1585776245991-a6905417865f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhZCUyMHRlY2hub2xvZ3l8ZW58MHx8fHwxNzE5NDI4NjU5fDA&ixlib=rb-4.1.0&q=80&w=1080"
-          alt="Ad technology background"
-          fill
-          className="object-cover"
-          data-ai-hint="ad technology"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
-        <div className="absolute inset-0 flex flex-col items-start justify-end p-8 md:p-12">
-          <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4 drop-shadow-md">
-            Welcome to AdSync Network
+    <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">
+            Advertiser Dashboard
           </h1>
-          <p className="text-lg text-muted-foreground max-w-2xl mb-6 drop-shadow-sm">
-            The all-in-one platform to create, manage, and optimize your digital advertising campaigns. Let's grow your business together.
+          <p className="text-muted-foreground">
+            Track your campaigns and performance
           </p>
-          <Button size="lg" asChild>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button variant="outline">
+            <BarChart className="mr-2 h-4 w-4" />
+            Real-time Analytics
+          </Button>
+          <Button asChild>
             <Link href="/dashboard/create-ad">
-              Create Your First Ad <ArrowRight className="ml-2 h-5 w-5" />
+              <Plus className="mr-2 h-4 w-4" />
+              New Campaign
             </Link>
           </Button>
         </div>
       </div>
-      
-      {/* Ad Campaigns Table */}
-      <div className="p-4 md:p-8">
-        <Card className="bg-card/80 backdrop-blur-sm">
-          <CardHeader>
-            <CardTitle>Your Ad Campaigns</CardTitle>
-            <CardDescription>
-              Manage your ad campaigns and view their performance.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <AdTable />
-          </CardContent>
-        </Card>
+
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {stats.map((stat) => (
+          <StatCard key={stat.title} {...stat} />
+        ))}
+      </div>
+
+      <div className="grid gap-4">
+        <PerformanceChart />
+        <RecentCampaigns />
       </div>
     </main>
   );

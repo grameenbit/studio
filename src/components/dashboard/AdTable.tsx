@@ -4,7 +4,7 @@ import { useAuth } from "@/context/AuthContext";
 import { deleteCampaign } from "@/lib/firestore";
 import type { Campaign } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
-import { collection, query, where, onSnapshot } from "firebase/firestore";
+import { collection, query, where, onSnapshot, orderBy } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useEffect, useState } from "react";
 import Image from "next/image";
@@ -85,7 +85,10 @@ export default function AdTable() {
 
     setLoading(true);
     const campaignsCollection = collection(db, "campaigns");
-    const q = query(campaignsCollection, where("ownerId", "==", user.uid));
+    // The query requires an index. You can create it here: https://console.firebase.google.com/v1/r/project/ads-b38b9/firestore/indexes?create_composite=Cktwcm9qZWN0cy9hZHMtYjM4YjkvZGF0YWJhc2VzLyhkZWZhdWx0KS9jb2xsZWN0aW9uR3JvdXBzL2NhbXBhaWducy9pbmRleGVzL18QARoLCgdvd25lcklkEAEaDQoJY3JlYXRlZEF0EAIaDAoIX19uYW1lX18QAg
+    const q = query(campaignsCollection, where("ownerId", "==", user.uid)
+    // , orderBy("createdAt", "desc")
+    );
 
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
       const campaignsData = querySnapshot.docs.map(
@@ -140,7 +143,7 @@ export default function AdTable() {
   }
 
   return (
-    <div className="rounded-md border">
+    <div className="rounded-md border bg-card">
         <Table>
         <TableHeader>
             <TableRow>
