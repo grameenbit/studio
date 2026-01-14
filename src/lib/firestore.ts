@@ -10,7 +10,7 @@ import {
   deleteDoc,
   setDoc,
 } from 'firebase/firestore';
-import type {Campaign, CampaignType} from './types';
+import type {Campaign, CampaignType, Site} from './types';
 
 type CampaignInput = {
   ownerId: string;
@@ -64,4 +64,28 @@ export async function createUserProfile(userId: string, email: string) {
     },
     {merge: true}
   );
+}
+
+type SiteInput = {
+    ownerId: string;
+    url: string;
+    category: string;
+}
+
+export async function addSite(siteData: SiteInput): Promise<string> {
+    const sitesCollection = collection(db, 'sites');
+    const docRef = await addDoc(sitesCollection, {
+        ...siteData,
+        status: 'pending',
+        earnings: 0,
+        createdAt: serverTimestamp(),
+    });
+    return docRef.id;
+}
+
+export async function getSitesForUser(userId: string): Promise<Site[]> {
+    const sitesCollection = collection(db, 'sites');
+    const q = query(sitesCollection, where('ownerId', '==', userId));
+    const querySnapshot = await getDocs(q);
+    return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Site));
 }

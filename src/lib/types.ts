@@ -30,3 +30,13 @@ export interface UserProfile {
   balance: number;
   createdAt: Timestamp;
 }
+
+export interface Site {
+    id: string;
+    ownerId: string;
+    url: string;
+    category: string;
+    status: 'pending' | 'approved' | 'rejected';
+    earnings: number;
+    createdAt: Timestamp;
+}

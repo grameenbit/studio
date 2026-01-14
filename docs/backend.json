@@ -82,12 +82,37 @@
     },
     "Site": {
       "title": "Site",
+      "description": "Represents a publisher's website.",
       "type": "object",
       "properties": {
         "ownerId": {
-            "type": "string"
+            "type": "string",
+            "description": "The ID of the user who owns the site."
+        },
+        "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The URL of the website."
+        },
+        "category": {
+            "type": "string",
+            "description": "The category of the website."
+        },
+        "status": {
+            "type": "string",
+            "enum": ["pending", "approved", "rejected"],
+            "description": "The approval status of the site."
+        },
+        "earnings": {
+            "type": "number",
+            "description": "Total earnings from this site."
+        },
+        "createdAt": {
+            "type": "string",
+            "format": "date-time"
         }
-      }
+      },
+      "required": ["ownerId", "url", "category", "status", "earnings"]
     }
   },
   "auth": {
