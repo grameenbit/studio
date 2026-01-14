@@ -18,13 +18,16 @@ import {
   LogOut,
   Briefcase,
   Wallet,
+  Code,
+  Globe,
+  BarChart,
+  User,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import Logo from "../icons/Logo";
 import { Avatar, AvatarFallback } from "../ui/avatar";
-import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 
 const advertiserNavItems = [
@@ -34,7 +37,13 @@ const advertiserNavItems = [
 ];
 
 const publisherNavItems = [
-    { href: "/dashboard/publisher", icon: Briefcase, label: "Publisher" },
+  { href: "/dashboard/publisher", icon: LayoutDashboard, label: "Dashboard" },
+  { href: "/dashboard/publisher/ad-codes", icon: Code, label: "Ad Codes" },
+  { href: "/dashboard/publisher/websites", icon: Globe, label: "Websites" },
+  { href: "/dashboard/publisher/statistics", icon: BarChart, label: "Statistics" },
+  { href: "/dashboard/publisher/realtime", icon: BarChart, label: "Real-time Analytics" },
+  { href: "/dashboard/publisher/earnings", icon: Wallet, label: "Earnings" },
+  { href: "/dashboard/publisher/profile", icon: User, label: "Profile" },
 ];
 
 
@@ -85,7 +94,7 @@ export default function AppSidebar() {
                 <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton
                     asChild
-                    isActive={pathname === item.href}
+                    isActive={pathname.startsWith(item.href)}
                     tooltip={item.label}
                 >
                     <Link href={item.href}>

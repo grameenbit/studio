@@ -21,11 +21,20 @@ function FullscreenLoader() {
 }
 
 function TopBar() {
+  const { user } = useAuth();
+  const router = useRouter();
+  const pathname = router.pathname;
+  
+  const getTitle = () => {
+    if(pathname?.includes('publisher')) return 'Publisher Dashboard'
+    return 'Advertiser Dashboard'
+  }
+
   return (
-    <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+    <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-card px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
         <SidebarTrigger className="md:hidden"/>
         <div className="flex-1">
-            <h1 className="font-semibold text-lg md:hidden">Dashboard</h1>
+            <h1 className="font-semibold text-lg md:hidden">{getTitle()}</h1>
         </div>
         <Button variant="outline" size="sm" className="ml-auto">
             <Wallet className="mr-2 h-4 w-4" />
