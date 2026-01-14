@@ -21,7 +21,6 @@ function FullscreenLoader() {
 }
 
 function TopBar() {
-  const { user } = useAuth();
   const router = useRouter();
   const pathname = router.pathname;
   

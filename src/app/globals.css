@@ -34,20 +34,20 @@ body {
     --chart-2: 260 80% 70%;
     
     /* Sidebar variables */
-    --sidebar-background: 224 71% 4%;
+    --sidebar-background: 220 20% 10%;
     --sidebar-foreground: 210 40% 98%;
     --sidebar-primary: 173 80% 40%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 217.2 32.6% 17.5%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 217.2 32.6% 17.5%;
+    --sidebar-accent: 173 80% 40% / 0.1;
+    --sidebar-accent-foreground: 173 80% 40%;
+    --sidebar-border: 220 13% 25%;
     --sidebar-ring: 173 80% 40%;
   }
 
   .dark {
-    --background: 222.2 47.4% 11.2%;
+    --background: 220 20% 12%;
     --foreground: 210 40% 98%;
-    --card: 222.2 47.4% 11.2%;
+    --card: 220 20% 15%;
     --card-foreground: 210 40% 98%;
     --popover: 222.2 47.4% 11.2%;
     --popover-foreground: 210 40% 98%;
@@ -71,13 +71,13 @@ body {
     --chart-2: 260 80% 70%;
 
     /* Sidebar variables */
-    --sidebar-background: 224 71% 4%;
+    --sidebar-background: 220 20% 10%;
     --sidebar-foreground: 210 40% 98%;
     --sidebar-primary: 173 80% 40%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 217.2 32.6% 17.5%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 217.2 32.6% 17.5%;
+    --sidebar-accent: 173 80% 40% / 0.1;
+    --sidebar-accent-foreground: 173 90% 50%;
+    --sidebar-border: 220 13% 25%;
     --sidebar-ring: 173 80% 40%;
   }
 }
